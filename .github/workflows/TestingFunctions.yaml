@@ -1,0 +1,28 @@
+name: Project 4 Testing Functions
+
+on: [push, workflow_dispatch]
+
+jobs:
+  test-and-grade:
+    # Project_4_Grader is built on Ubuntu 24.04, so run it there
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v5
+
+      # The unit tests run the student's code outside the grader
+      - name: Install NumPy and Matplotlib
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-numpy python3-matplotlib
+
+      - name: Test Assembly Software
+        run: python3 Assembly_Frame_Testing.py
+
+      # Runs even when the unit tests fail, so the submission is always graded
+      - name: Grade Project 4 Submission
+        if: ${{ !cancelled() }}
+        run: |
+          chmod +x ./Project_4_Grader
+          ./Project_4_Grader

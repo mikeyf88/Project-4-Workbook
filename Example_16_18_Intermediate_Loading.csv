@@ -1,0 +1,9 @@
+Nodes,,,,,,,
+Index,XCoord(m),YCoord(m),Constraint,XForce(kN),YForce(kN),ZForce(kN-m),BeamIdxs
+0,0,0,pin,0,0,-25,1
+1,3,4,,24,-28,15,1;2
+2,7,4,pin,0,0,10,2
+Bars,,,,,,,
+Index,Start Node,End Node,Section Type,Material,Element,Force Is Computed,Force
+0,0,1,0.02; 0.00035,2.00E+08,frame,,
+1,1,2,0.02; 0.00035,2.00E+08,frame,,
