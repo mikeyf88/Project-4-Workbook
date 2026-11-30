@@ -57,11 +57,52 @@ def LocalStiffnessAssemblyTruss(bar):
 
 # local element stiffness matrix for a frame element
 def LocalStiffnessAssemblyFrame(beam):
-    # COMPLETE THIS PORTION OF THE CODE
-    # REFER TO the function
-    #       LocalStiffnessAssemblyTruss
-    # for guidance
-    return
+    local_stiffness = np.zeros([6,6])
+
+    # terms used in the stiffness matrix
+    A = beam.A
+    E = beam.E
+    I = beam.I
+    L = beam.Length()
+
+    # transformation from local to global coordinate system
+    [lambdax, lambday] = beam.LambdaTerms()
+
+    # fill the upper-right triangle of the matrix
+    local_stiffness[0,0] = A*E/L * lambdax**2 + 12*E*I/L**3 * lambday**2
+    local_stiffness[0,1] = (A*E/L - 12*E*I/L**3) * lambdax * lambday
+    local_stiffness[0,2] = -6*E*I/L**2 * lambday
+    local_stiffness[0,3] = -local_stiffness[0,0]
+    local_stiffness[0,4] = -local_stiffness[0,1]
+    local_stiffness[0,5] = local_stiffness[0,2]
+
+    local_stiffness[1,1] = A*E/L * lambday**2 + 12*E*I/L**3 * lambdax**2
+    local_stiffness[1,2] = 6*E*I/L**2 * lambdax
+    local_stiffness[1,3] = -local_stiffness[0,1]
+    local_stiffness[1,4] = -local_stiffness[1,1]
+    local_stiffness[1,5] = local_stiffness[1,2]
+
+    local_stiffness[2,2] = 4*E*I/L
+    local_stiffness[2,3] = -local_stiffness[0,2]
+    local_stiffness[2,4] = -local_stiffness[1,2]
+    local_stiffness[2,5] = 2*E*I/L
+
+    local_stiffness[3,3] = local_stiffness[0,0]
+    local_stiffness[3,4] = local_stiffness[0,1]
+    local_stiffness[3,5] = -local_stiffness[0,2]
+
+    local_stiffness[4,4] = local_stiffness[1,1]
+    local_stiffness[4,5] = -local_stiffness[1,2]
+
+    local_stiffness[5,5] = local_stiffness[2,2]
+
+    # make symmetric (fill in the rest)
+    for i in range(0,6):
+        for j in range(i+1,6):
+            local_stiffness[j,i] = local_stiffness[i,j]
+
+    return local_stiffness
+    
 
 # transform from local stiffness indices to global stiffness indices
 def LocalToGlobalIndexing(bar):
